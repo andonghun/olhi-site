@@ -2479,7 +2479,7 @@ body{word-break:keep-all;overflow-wrap:break-word;font-size:16px;line-height:1.7
   /* ---------- contact: validation, Turnstile, inquiry Worker ---------- */
   var card = $('#startCard'), form = $('#startForm'), sendBtn = $('#startBtn'), statusEl = $('#formStatus');
   var api = card.getAttribute('data-api');
-  var tsBox = $('#ts'), tsWidget = null, tsToken = '', tsLoading = false;
+  var tsBox = $('#ts'), tsWidget = null, tsToken = '', tsLoading = false, tsPending = null;
   var TS_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=olhiTurnstileReady';
 
   function say(text, kind) { statusEl.textContent = text; statusEl.className = 'form-status' + (kind ? ' ' + kind : ''); }
@@ -2490,7 +2490,7 @@ body{word-break:keep-all;overflow-wrap:break-word;font-size:16px;line-height:1.7
     try {
       tsWidget = window.turnstile.render(tsBox, {
         sitekey: tsBox.getAttribute('data-sitekey'), language: 'ko',
-        callback: function (t) { tsToken = t; if (statusEl.classList.contains('err')) say(''); },
+        callback: function (t) { tsToken = t; if (!statusEl.classList.contains('err')) say(''); if (tsPending) { var run = tsPending; tsPending = null; run(); } },
         'expired-callback': function () { tsToken = ''; },
         'error-callback': function () { tsToken = ''; say('봇 확인을 불러오지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.', 'err'); }
       });
@@ -2518,7 +2518,7 @@ body{word-break:keep-all;overflow-wrap:break-word;font-size:16px;line-height:1.7
     });
   }
   function withToken(btn, work) {
-    if (!tsToken) { loadTurnstile(); say('봇 확인을 먼저 마쳐 주세요.', 'err'); tsBox.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
+    if (!tsToken) { tsPending = function () { withToken(btn, work); }; loadTurnstile(); say('봇 확인이 끝나면 바로 이어서 진행합니다.'); tsBox.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
     btn.disabled = true; btn.classList.add('is-loading');
     work().catch(function (e) { say(e.message, 'err'); }).then(function () {
       btn.disabled = false; btn.classList.remove('is-loading'); resetToken();
