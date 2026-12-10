@@ -2562,9 +2562,9 @@ body{word-break:keep-all;overflow-wrap:break-word;font-size:16px;line-height:1.7
     if (bad) { bad.focus(); say('빈 칸을 채워 주세요.', 'err'); return; }
     var body = new FormData(form);
     if ($('#fAgree').checked) body.set('agree', 'on');
-    body.set('cf-turnstile-response', tsToken);
     var lab = $('.btn-label', sendBtn);
     withToken(sendBtn, function () {
+      body.set('cf-turnstile-response', tsToken);
       lab.textContent = '보내는 중';
       say('');
       return post('/contact', body).then(function () {
