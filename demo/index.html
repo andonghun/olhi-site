@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>복무규정 질의응답 시연</title>
+<style>
+:root {
+  --font: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --gray-50: hsl(214 25% 97%);
+  --gray-100: hsl(214 20% 94%);
+  --gray-200: hsl(214 16% 87%);
+  --gray-400: hsl(214 10% 62%);
+  --gray-500: hsl(214 9% 46%);
+  --gray-600: hsl(214 12% 36%);
+  --gray-900: hsl(214 24% 14%);
+  --blue-50: hsl(214 80% 96%);
+  --blue-100: hsl(214 75% 90%);
+  --blue-600: hsl(214 72% 38%);
+  --blue-700: hsl(214 75% 30%);
+  --amber-50: hsl(40 90% 95%);
+  --amber-200: hsl(38 80% 78%);
+  --amber-800: hsl(28 70% 26%);
+  --white: hsl(0 0% 100%);
+  --radius-s: 4px;
+  --radius-m: 8px;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body {
+  margin: 0; background: var(--gray-50); color: var(--gray-900);
+  font-family: var(--font); font-size: 16px; line-height: 1.6;
+  word-break: keep-all; overflow-wrap: break-word;
+}
+::selection { background: var(--blue-100); }
+:focus-visible { outline: 2px solid var(--blue-600); outline-offset: 2px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+header { background: var(--white); border-bottom: 1px solid var(--gray-200); }
+header .wrap { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: baseline; justify-content: space-between; padding-top: 16px; padding-bottom: 16px; }
+h1 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; }
+.scope { margin: 0; color: var(--gray-500); font-size: 14px; }
+.engine { margin: 0; font-size: 14px; color: var(--gray-600); }
+.engine strong { color: var(--gray-900); font-weight: 700; }
+
+main.wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; padding-top: 32px; padding-bottom: 48px; align-items: start; }
+
+form { display: grid; gap: 12px; }
+label.ask { font-size: 18px; font-weight: 700; line-height: 1.3; }
+textarea {
+  width: 100%; min-height: 96px; resize: vertical; padding: 12px 16px;
+  font: inherit; color: var(--gray-900); background: var(--white);
+  border: 1px solid var(--gray-400); border-radius: var(--radius-m);
+}
+textarea:focus-visible { outline: 2px solid var(--blue-600); outline-offset: 0; border-color: var(--blue-600); }
+.form-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.privacy { margin: 0; font-size: 14px; color: var(--gray-600); max-width: 52ch; }
+button { font: inherit; cursor: pointer; }
+.primary {
+  padding: 8px 24px; border: 0; border-radius: var(--radius-m);
+  background: var(--blue-600); color: var(--white); font-weight: 700;
+}
+.primary:hover { background: var(--blue-700); }
+.primary:disabled { background: var(--gray-400); cursor: wait; }
+
+.presets { margin-top: 32px; }
+.presets h2, .answer h2, .sources h2, .install h2 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--gray-600); line-height: 1.4; }
+.presets ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.presets button {
+  width: 100%; text-align: left; padding: 8px 12px; border: 0; border-radius: var(--radius-s);
+  background: transparent; color: var(--blue-700); font-size: 16px;
+}
+.presets button:hover { background: var(--gray-100); }
+.presets .note { color: var(--gray-500); font-size: 14px; margin-left: 4px; }
+
+.answer { margin-top: 24px; padding: 24px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-m); }
+.answer[hidden] { display: none; }
+.answer .question { margin: 0 0 16px; color: var(--gray-600); font-size: 14px; }
+.answer .body { margin: 0; font-size: 18px; line-height: 1.7; max-width: 65ch; }
+.answer .label { margin: 16px 0 0; font-size: 14px; color: var(--gray-500); }
+.cite {
+  display: inline; padding: 0 4px; margin: 0 2px; border: 1px solid var(--blue-100); border-radius: var(--radius-s);
+  background: var(--blue-50); color: var(--blue-700); font-size: 14px; font-weight: 700; white-space: nowrap;
+}
+.cite:hover { border-color: var(--blue-600); }
+.answer.blocked { background: var(--amber-50); border-color: var(--amber-200); color: var(--amber-800); }
+.answer.blocked h2 { color: var(--amber-800); font-size: 18px; }
+
+.sources { position: sticky; top: 16px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-m); }
+.sources > h2 { margin: 0; padding: 16px 24px 12px; border-bottom: 1px solid var(--gray-100); }
+.source-list { max-height: calc(100vh - 96px); overflow-y: auto; padding: 0 24px 16px; }
+.empty { margin: 16px 0 0; color: var(--gray-500); font-size: 14px; }
+article { padding-top: 16px; }
+article + article { margin-top: 16px; border-top: 1px solid var(--gray-100); }
+article h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; }
+article .meta { margin: 0 0 8px; font-size: 12px; color: var(--gray-500); }
+article p { margin: 0; padding: 4px 8px; font-size: 14px; line-height: 1.6; border-radius: var(--radius-s); }
+article p.hit { background: var(--blue-50); }
+article p.hit-start { box-shadow: inset 2px 0 0 var(--blue-600); }
+article .amend { color: var(--gray-400); font-size: 12px; }
+
+.install { grid-column: 1 / -1; margin-top: 16px; padding-top: 32px; border-top: 1px solid var(--gray-200); }
+.install p { margin: 0 0 16px; max-width: 65ch; color: var(--gray-600); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--white); }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--gray-200); vertical-align: top; }
+th { font-weight: 700; color: var(--gray-600); background: var(--gray-100); }
+
+@media (max-width: 900px) {
+  main.wrap { grid-template-columns: minmax(0, 1fr); }
+  .sources { position: static; }
+  .source-list { max-height: none; }
+}
+@media (max-width: 480px) {
+  .wrap { padding: 0 16px; }
+  .answer { padding: 16px; }
+  th, td { padding: 8px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>복무규정 질의응답</h1>
+      <p class="scope" id="scope">지방공무원 복무규정 조문 안에서만 답합니다.</p>
+    </div>
+    <p class="engine" id="engine">답변 엔진 확인 중</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-label="질문과 답변">
+    <form id="ask-form">
+      <label class="ask" for="question">복무 규정에 대해 물어보세요</label>
+      <textarea id="question" name="question" maxlength="500" placeholder="예: 아이 학교 상담에 가려면 어떤 휴가를 쓰나요?"></textarea>
+      <div class="form-row">
+        <p class="privacy">이름·주민등록번호·연락처 같은 개인정보는 넣지 마세요. 번호 형식의 개인정보가 보이면 서버가 질문을 답변 엔진에 보내지 않습니다.</p>
+        <button class="primary" id="submit" type="submit">질문하기</button>
+      </div>
+    </form>
+
+    <div class="answer" id="answer" hidden aria-live="polite"></div>
+
+    <div class="presets">
+      <h2>예시 질문</h2>
+      <ul id="preset-list"></ul>
+    </div>
+  </section>
+
+  <aside class="sources" aria-label="근거 조문">
+    <h2 id="sources-title">근거 조문</h2>
+    <div class="source-list" id="source-list">
+      <p class="empty">답변에 인용된 조문 원문이 여기에 나옵니다. 인용 표시를 누르면 해당 항으로 이동합니다.</p>
+    </div>
+  </aside>
+
+  <section class="install" aria-labelledby="install-title">
+    <h2 id="install-title">기관 안에 설치하는 구조</h2>
+    <p>화면, 서버, 규정 문서가 한 폴더에 들어 있어 기관 PC나 내부 서버에 복사해 실행합니다. 공급자가 운영하는 서버를 거치지 않습니다. 기관 내규를 문서 폴더에 텍스트로 넣으면 같은 방식으로 답합니다.</p>
+    <table>
+      <thead><tr><th>구성</th><th>설치 위치</th><th>외부로 나가는 것</th></tr></thead>
+      <tbody>
+        <tr><td>화면·검색 서버</td><td>기관 PC 또는 내부 서버 (파이썬 표준 라이브러리만 사용)</td><td>없음</td></tr>
+        <tr><td>규정 문서</td><td>같은 폴더의 텍스트 파일, 조문 단위로 검색</td><td>없음</td></tr>
+        <tr><td>개인정보 차단</td><td>서버에서 답변 엔진 호출 전에 검사</td><td>없음</td></tr>
+        <tr><td>답변 엔진</td><td>기관 내부 로컬 모델 또는 외부 API 중 선택</td><td>로컬 모델은 없음. 외부 API는 질문과 근거 조문 (보안성 검토 대상)</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<script>window.DEMO_DATA = {"status": {"engine": "recorded", "presets": ["아이 초등학교 담임선생님 상담에 가려면 어떤 휴가를 써야 하나요? 유급인가요?", "병가를 일주일 쓰면 진단서를 내야 하나요? 연가에서 빠지나요?", "국가건강검진 받는 날도 연가를 써야 하나요?", "관외 출장을 가면 여비는 하루에 얼마 받나요?", "민원인 응대하다 다쳤어요. 제 번호 010-2345-6789로 병가 절차 알려 주세요."], "law": "지방공무원 복무규정", "meta": "대통령령 제36728호(2026. 9. 29. 공포), 2026. 10. 2. 시행 / 출처: 국가법령정보센터 https://www.law.go.kr/법령/지방공무원복무규정 (본문만, 부칙·별표 제외) / 원문에서 그림으로 된 표·계산식(제7조 제1항 연가일수 표, 제7조의2 제2항 계산식, 제7조의3 표)은 빠져 있다", "articles": 32}, "answers": {"아이 초등학교 담임선생님 상담에 가려면 어떤 휴가를 써야 하나요? 유급인가요?": {"status": "answered", "engine": "recorded", "answer": "가족돌봄휴가를 쓰시면 됩니다. 자녀가 다니는 어린이집·유치원·학교의 공식 행사나 교사와의 상담에 참여하는 경우가 가족돌봄휴가 사유(제9항 제2호)에 들어 있고, 연간 10일 범위에서 쓸 수 있습니다 [제7조의7 ⑨]. 가족돌봄휴가는 원칙적으로 무급이지만, 자녀를 돌보기 위한 경우에는 해당 자녀 수에 1을 더한 일수까지 유급입니다. 예를 들어 해당 자녀가 둘이면 연 3일까지 유급입니다 [제7조의7 ⑩]. 장애인 자녀가 있거나 한부모 공무원이면 유급 일수가 1일 더 늘어납니다 [제7조의7 ⑩].", "sources": [{"law": "지방공무원 복무규정", "meta": "대통령령 제36728호(2026. 9. 29. 공포), 2026. 10. 2. 시행 / 출처: 국가법령정보센터 https://www.law.go.kr/법령/지방공무원복무규정 (본문만, 부칙·별표 제외) / 원문에서 그림으로 된 표·계산식(제7조 제1항 연가일수 표, 제7조의2 제2항 계산식, 제7조의3 표)은 빠져 있다", "no": "제7조의7", "title": "특별휴가", "text": "제7조의7(특별휴가) ① 공무원의 특별휴가는 이 영에서 정하는 바에 따른다. 다만, 이 영에서 정하지 아니하는 사항은 지방자치단체의 조례로 정하는 바에 따른다.\n② 지방자치단체의 장과 지방의회의 의장은 소속 공무원이 결혼하거나 그 밖의 경조사가 있는 경우에는 해당 공무원의 신청에 따라 별표 1의 기준에 따른 경조사휴가를 주어야 한다. <개정 2017. 4. 25., 2021. 11. 30.>\n③ 임신 중인 공무원은 출산 전과 출산 후를 통하여 90일(미숙아를 출산한 경우에는 100일, 한 번에 둘 이상의 자녀를 임신한 경우에는 120일)의 출산휴가를 사용할 수 있으며, 출산 후의 휴가기간이 45일(한 번에 둘 이상의 자녀를 임신한 경우에는 60일) 이상이 되도록 해야 한다. 다만, 임신 중인 공무원은 다음 각 호의 어느 하나에 해당하는 사유로 출산휴가를 신청하는 경우에는 출산 전 어느 때라도 최장 44일(한 번에 둘 이상의 자녀를 임신한 경우에는 59일)의 범위에서 출산휴가를 나누어 사용할 수 있다. <개정 2014. 6. 30., 2021. 11. 30., 2021. 12. 31., 2023. 7. 18., 2024. 7. 2., 2025. 2. 11.>\n1. 임신 중인 공무원이 유산(「모자보건법」 제14조제1항에 따라 허용되는 경우 외의 인공임신중절에 의한 유산은 제외한다. 이하 제3호를 제외하고 같다)ㆍ사산의 경험이 있는 경우\n2. 임신 중인 공무원이 출산휴가를 신청할 당시 연령이 40세 이상인 경우\n3. 임신 중인 공무원이 유산ㆍ사산 또는 조산(早産)의 위험이 있다는 의료기관의 진단서를 제출한 경우\n④ 유산하거나 사산한 여성공무원은 다음 각 호의 기준에 따라 유산휴가 또는 사산휴가를 사용할 수 있다. <개정 2014. 6. 30., 2019. 12. 31., 2024. 7. 2.>\n1. 임신기간이 15주 이내인 경우: 유산 또는 사산한 날부터 10일까지\n2. 임신기간이 16주 이상 21주 이내인 경우: 유산 또는 사산한 날부터 30일까지\n3. 임신기간이 22주 이상 27주 이내인 경우: 유산 또는 사산한 날부터 60일까지\n4. 임신기간이 28주 이상인 경우: 유산 또는 사산한 날부터 90일까지\n⑤ 남성공무원은 배우자가 유산하거나 사산한 경우 제4항 각 호의 구분에 따른 기간 중 3일의 유산휴가 또는 사산휴가를 사용할 수 있다. <신설 2019. 12. 31., 2021. 11. 30., 2024. 7. 2.>\n⑥ 인공수정 또는 체외수정 등 난임치료 시술을 받는 공무원은 다음 각 호의 구분에 따라 난임치료시술휴가를 사용할 수 있다. <개정 2018. 12. 18., 2019. 12. 31., 2021. 12. 31., 2024. 7. 2.>\n1. 여성공무원: 다음 각 목의 어느 하나에 해당하는 경우 해당 목에서 정한 기간\n가. 인공수정 등 시술을 받는 경우: 총 2일(시술 당일에 1일과 시술일 전날, 시술일 후 2일 이내이거나 시술 관련 진료일 중에 1일)\n나. 동결 보존된 배아를 이식하는 체외수정 시술을 받는 경우: 총 3일(시술 당일에 1일과 시술일 전날, 시술일 후 2일 이내이거나 시술 관련 진료일 중에 2일)\n다. 난자 채취를 하여 체외수정 시술을 받는 경우: 총 4일(난자 채취일에 1일, 시술 당일에 1일과 시술일 전날, 난자 채취일 전날, 시술일 후 2일 이내, 난자 채취일 후 2일 이내이거나 시술 관련 진료일 중에 2일)\n2. 남성공무원: 정자 채취일에 1일\n⑦ 임신 중인 여성공무원은 1일 2시간의 범위에서 휴식이나 병원 진료 등을 위한 모성보호시간을 사용할 수 있다. 이 경우 지방자치단체의 장과 지방의회의 의장은 임신 후 12주 이내 또는 32주 이후에 있는 여성공무원이 모성보호시간의 사용을 신청하면 이를 허가해야 한다. <신설 2013. 5. 31., 2018. 12. 18., 2019. 12. 31., 2024. 7. 2., 2025. 7. 22.>\n⑧ 8세 이하 또는 초등학교 2학년 이하의 자녀를 가진 공무원은 36개월의 범위에서 자녀돌봄, 육아 등을 위한 1일 최대 2시간의 육아시간을 사용할 수 있다. <신설 2017. 4. 25., 2018. 12. 18., 2019. 12. 31., 2024. 7. 2.>\n⑨ 공무원은 다음 각 호의 어느 하나에 해당하는 경우 연간 10일의 범위에서 가족돌봄휴가를 사용할 수 있다. <개정 2020. 10. 20., 2024. 7. 2., 2026. 6. 23.>\n1. 「영유아보육법」에 따른 어린이집, 「유아교육법」에 따른 유치원 및 「초ㆍ중등교육법」 제2조 각 호의 학교(이하 이 항에서 “어린이집등”이라 한다)의 휴업ㆍ휴원ㆍ휴교 및 그 밖에 이에 준하는 사유로 자녀 또는 손자녀를 돌봐야 하는 경우\n2. 자녀 또는 손자녀가 다니는 어린이집등의 공식 행사 또는 교사와의 상담에 참여하는 경우\n3. 자녀 또는 손자녀가 어린이집등을 졸업한 후 「유아교육법」에 따른 유치원 또는 「초ㆍ중등교육법」 제2조 각 호의 학교에 입학하기 전까지 자녀 또는 손자녀를 돌봐야 하는 경우\n4. 미성년자이거나 「장애인복지법」 제2조제2항에 따른 장애인(이하 이 조에서 “장애인”이라 한다)인 자녀ㆍ손자녀의 병원 진료(「국민건강보험법」 제52조에 따른 건강검진 또는 「감염병의 예방 및 관리에 관한 법률」 제24조 및 제25조에 따른 예방접종을 포함한다)에 동행하는 경우\n5. 질병, 사고, 노령 등의 사유로 조부모, 외조부모, 부모(배우자의 부모를 포함한다), 배우자, 자녀 또는 손자녀를 돌봐야 하는 경우\n⑩ 제9항에 따른 가족돌봄휴가는 무급으로 하되, 자녀(같은 항 제5호의 경우에는 미성년자 또는 장애인인 자녀로 한정한다)를 돌보기 위한 가족돌봄휴가는 해당 공무원의 자녀(제9항제1호에 따른 어린이집등에 재학 중이거나 미성년인 자녀 또는 장애인인 자녀를 말한다)수에 1을 더한 일수까지를 연간 유급휴가 일수로 한다. 다만, 장애인인 자녀가 있는 공무원 또는 「한부모가족지원법」 제4조제1호의 모 또는 부에 해당하는 공무원의 경우에는 본문에 따른 연간 유급휴가 일수에 1일을 더한 일수까지 연간 유급휴가 일수로 한다. <신설 2020. 10. 20., 2024. 7. 2., 2026. 6. 23.>\n⑪ 여성공무원은 생리기간 중 휴식을 위해 매월 1일의 여성보건휴가를 사용할 수 있다. 이 경우 여성보건휴가는 무급으로 한다. <신설 2019. 12. 31., 2020. 10. 20., 2024. 7. 2.>\n⑫ 여성공무원은 임신기간 중 검진을 위해 10일의 범위에서 임신검진휴가를 사용할 수 있다. <신설 2019. 12. 31., 2020. 10. 20., 2024. 7. 2.>\n⑬ 「재난 및 안전관리 기본법」 제3조제1호에 따른 재난으로 피해[배우자, 부모(배우자의 부모를 포함한다) 또는 자녀가 입은 피해를 포함한다. 이하 이 항에서 같다]를 입은 공무원과 재난 발생 지역에서 자원봉사활동을 하려는 공무원은 5일(같은 법 제14조제1항에 따른 대규모 재난으로 피해를 입은 공무원으로서 장기간 피해 수습이 필요하다고 소속 지방자치단체의 장이나 지방의회의 의장이 인정하는 경우에는 10일) 이내의 재해구호휴가를 받을 수 있다. <신설 2020. 10. 20., 2021. 11. 30.>\n⑭ 지방자치단체의 장과 지방의회의 의장은 소속 공무원이 다음 각 호의 요건을 모두 충족하는 경우 4일의 범위에서 심리상담, 진료 및 휴식을 위한 심리안정휴가를 줄 수 있다. <신설 2023. 7. 18.>\n1. 「공무원 재해보상법」 제5조제1호 및 제6호부터 제11호까지에 해당하는 직무를 수행하는 과정에서 인명피해가 있는 사건ㆍ사고를 경험했을 것\n2. 제1호에 따른 인명피해가 있는 사건ㆍ사고의 경험으로 인해 심리적 안정과 정신적 회복이 필요하다고 인정될 것\n⑮ 남성공무원은 배우자의 임신기간 중 검진에 동행하기 위해 10일의 범위에서 임신검진 동행휴가를 사용할 수 있다. <신설 2025. 7. 22.>\n[전문개정 2010. 7. 15.][제7조의6에서 이동, 종전 제7조의7은 제7조의8로 이동 <2019. 4. 16.>]", "cited": ["⑨", "⑩"]}]}, "병가를 일주일 쓰면 진단서를 내야 하나요? 연가에서 빠지나요?": {"status": "answered", "engine": "recorded", "answer": "주말을 뺀 평일 5일이라면 그것만으로는 진단서가 필요하지 않습니다. 휴가 기간 중 토요일과 공휴일은 휴가 일수에 넣지 않고 [제7조의8], 진단서는 병가 일수가 연 6일을 넘을 때 첨부합니다 [제7조의5 ③]. 다만 올해 이미 쓴 병가와 합쳐 6일을 넘으면 진단서가 필요합니다. 연 6일을 넘는 병가는 연가 일수에서 빠지지만, 진단서를 첨부한 병가 일수는 빠지지 않습니다 [제7조의2 ⑦].", "sources": [{"law": "지방공무원 복무규정", "meta": "대통령령 제36728호(2026. 9. 29. 공포), 2026. 10. 2. 시행 / 출처: 국가법령정보센터 https://www.law.go.kr/법령/지방공무원복무규정 (본문만, 부칙·별표 제외) / 원문에서 그림으로 된 표·계산식(제7조 제1항 연가일수 표, 제7조의2 제2항 계산식, 제7조의3 표)은 빠져 있다", "no": "제7조의8", "title": "휴가기간 중의 토요일 또는 공휴일", "text": "제7조의8(휴가기간 중의 토요일 또는 공휴일) 휴가기간 중의 토요일 또는 공휴일은 그 휴가일수에 산입하지 않는다. 다만, 다음 각 호의 어느 하나에 해당하는 경우에는 그 휴가일수에 토요일 또는 공휴일을 산입한다. <개정 2019. 12. 31., 2021. 12. 31.>\n1. 같은 연도 내 제7조의5제1항에 따른 병가 일수를 합한 기간이 30일 이상인 경우\n2. 같은 연도 내 제7조의5제2항에 따른 병가 일수를 합한 기간이 30일 이상인 경우\n3. 동일한 사유로 인한 공가 일수를 합한 기간이 30일 이상인 경우\n4. 동일한 사유로 인한 특별휴가 일수를 합한 기간이 30일 이상인 경우\n[본조신설 2010. 7. 15.][제7조의7에서 이동, 종전 제7조의8은 제7조의9로 이동 <2019. 4. 16.>]", "cited": []}, {"law": "지방공무원 복무규정", "meta": "대통령령 제36728호(2026. 9. 29. 공포), 2026. 10. 2. 시행 / 출처: 국가법령정보센터 https://www.law.go.kr/법령/지방공무원복무규정 (본문만, 부칙·별표 제외) / 원문에서 그림으로 된 표·계산식(제7조 제1항 연가일수 표, 제7조의2 제2항 계산식, 제7조의3 표)은 빠져 있다", "no": "제7조의5", "title": "병가", "text": "제7조의5(병가) ① 지방자치단체의 장과 지방의회의 의장은 소속 공무원이 다음 각 호의 어느 하나에 해당할 경우에는 연 60일의 범위에서 병가를 허가할 수 있다. 이 경우 질병이나 부상으로 인한 지각ㆍ조퇴 및 외출은 누계 8시간을 병가 1일로 계산하고, 제7조의2제7항 본문에 따라 연가 일수에서 빼는 병가는 병가 일수에 산입하지 않는다. <개정 2021. 11. 30.>\n1. 질병이나 부상으로 인하여 직무를 수행할 수 없을 때\n2. 감염병에 걸려 그 공무원의 출근이 다른 공무원의 건강에 영향을 미칠 우려가 있을 때\n② 지방자치단체의 장과 지방의회의 의장은 소속 공무원이 공무상 부상등으로 직무를 수행할 수 없거나 요양이 필요할 경우에는 연 180일의 범위에서 병가를 허가할 수 있다. <개정 2021. 11. 30.>\n③ 병가 일수가 연 6일을 초과하는 경우에는 의사의 진단서를 첨부해야 한다.\n[본조신설 2019. 4. 16.][종전 제7조의5는 제7조의6으로 이동 <2019. 4. 16.>]", "cited": ["③"]}, {"law": "지방공무원 복무규정", "meta": "대통령령 제36728호(2026. 9. 29. 공포), 2026. 10. 2. 시행 / 출처: 국가법령정보센터 https://www.law.go.kr/법령/지방공무원복무규정 (본문만, 부칙·별표 제외) / 원문에서 그림으로 된 표·계산식(제7조 제1항 연가일수 표, 제7조의2 제2항 계산식, 제7조의3 표)은 빠져 있다", "no": "제7조의2", "title": "연가 일수의 공제", "text": "제7조의2(연가 일수의 공제) ① 결근 일수ㆍ정직 일수ㆍ직위해제 일수 및 강등 처분에 따라 직무에 종사하지 못하는 일수는 연가 일수(결근의 경우에 한정하여 제7조의10에 따른 저축연가 일수를 포함한다)에서 뺀다. 다만, 「지방공무원 임용령」 제31조의6제2항제2호에 따른 기간 중 직무에 종사하지 못하는 일수는 연가 일수에서 빼지 않되, 본문에 따라 이미 빼어 사용하지 못하게 된 연가 일수는 저축연가 일수에 더한다. <개정 2019. 12. 31., 2020. 10. 20.>\n② 사실상 직무에 종사하지 않은 기간이 있는 경우 연가 일수는 다음 계산식에 따라 산정한다. 이 경우 해당 연도 중 사실상 직무에 종사한 기간은 개월 수로 환산하여 계산하되, 15일 이상은 1개월로 계산하고, 15일 미만은 산입하지 않으며, 계산식에 따라 산출된 소수점 이하의 일수는 반올림한다.\n③ 제2항에서 “사실상 직무에 종사하지 않은 기간”이란 다음 각 호의 어느 하나에 해당하는 기간을 말한다. <개정 2019. 4. 16., 2019. 12. 31., 2021. 1. 5., 2021. 11. 30.>\n1. 법 제63조에 따라 휴직한 경우(같은 조 제1항제1호에 따른 휴직 중 공무상 부상등으로 인하여 휴직한 경우는 제외한다) 그 휴직기간\n2. 연도 중 신규임용되거나 퇴직하는 경우(연도 중 경력직공무원 또는 특수경력직공무원이 되기 위해 퇴직하고 14일 이내에 재임용되는 경우는 제외한다)로서 다음 각 목의 어느 하나에 해당하는 기간\n가. 신규임용일 전날까지의 기간\n나. 퇴직일부터의 기간\n3. 「지방공무원 임용령」 제27조의3제1항제2호에 따라 연수하게 된 경우 그 연수 기간\n4. 「지방공무원 교육훈련법 시행령」 제4조에 따른 교육훈련으로서 1개월 이상의 교육훈련을 받은 경우 그 교육훈련 기간\n5. 행정기구 또는 정원의 개편ㆍ폐지나 예산의 감소 등에 따른 직위가 없어지거나 정원이 초과되는 등의 사유로 보직을 받지 못한 경우(소속 지방자치단체의 장이나 지방의회의 의장으로부터 특정한 업무를 부여받은 경우는 제외한다) 그 보직을 받지 못한 기간\n6. 제7조의5제1항에 따른 병가 기간\n④ 제2항에 따른 사실상 직무에 종사하지 않은 기간이 있는 공무원이 같은 항의 계산식에 따른 연가 일수(제7조의10에 따른 저축연가 일수를 포함한다)를 초과하여 사용한 연가 일수는 결근으로 본다. <개정 2019. 12. 31.>\n⑤ 연도 중 경력직공무원 또는 특수경력직공무원이 되기 위해 퇴직하고 14일 이내에 재임용되는 경우에는 해당 연도의 연가 일수에서 퇴직 전 사용한 연가 일수를 뺀다. <개정 2019. 4. 16.>\n⑥ 질병이나 부상 외의 사유로 인한 지각ㆍ조퇴 및 외출은 누계 8시간을 연가 1일로 계산한다. <신설 2019. 4. 16.>\n⑦ 제7조의5제1항에 따른 병가 중 연 6일을 초과하는 병가 일수는 연가 일수에서 뺀다. 다만, 제7조의5제3항에 따라 의사의 진단서가 첨부된 병가 일수는 연가 일수에서 빼지 않는다. <신설 2019. 4. 16.>\n[본조신설 2018. 12. 18.][종전 제7조의2는 제7조의5로 이동 <2018. 12. 18.>]", "cited": ["⑦"]}]}, "국가건강검진 받는 날도 연가를 써야 하나요?": {"status": "answered", "engine": "recorded", "answer": "아니요, 연가가 아니라 공가로 처리됩니다. 「국민건강보험법」 제52조에 따른 건강검진을 받을 때는 직접 필요한 기간이나 시간을 공가로 허가해야 합니다(제5호) [제7조의6]. 「산업안전보건법」에 따른 건강진단과 결핵검진도 같은 호에 들어 있습니다 [제7조의6].", "sources": [{"law": "지방공무원 복무규정", "meta": "대통령령 제36728호(2026. 9. 29. 공포), 2026. 10. 2. 시행 / 출처: 국가법령정보센터 https://www.law.go.kr/법령/지방공무원복무규정 (본문만, 부칙·별표 제외) / 원문에서 그림으로 된 표·계산식(제7조 제1항 연가일수 표, 제7조의2 제2항 계산식, 제7조의3 표)은 빠져 있다", "no": "제7조의6", "title": "공가", "text": "제7조의6(공가) 지방자치단체의 장과 지방의회의 의장은 소속 공무원(제10호의 경우 「공무원의 노동조합 설립 및 운영 등에 관한 법률 시행령」 제3조의3제2항에 따른 근무시간 면제자는 제외한다)이 다음 각 호의 어느 하나에 해당할 때에는 직접적으로 필요한 기간 또는 시간을 공가로 허가해야 한다. <개정 2011. 9. 29., 2012. 8. 31., 2016. 11. 29., 2018. 12. 18., 2019. 4. 16., 2019. 12. 24., 2020. 10. 20., 2021. 11. 30., 2021. 12. 31., 2023. 12. 5., 2026. 6. 23., 2026. 9. 29.>\n1. 「병역법」 또는 그 밖의 다른 법령에 따른 병역판정검사ㆍ소집ㆍ검열점호 등에 응하거나 동원 또는 훈련에 참가할 때\n2. 공무에 관하여 국회, 법원, 공소청, 경찰, 그 밖의 기관에 소환될 때\n3. 법률에 따라 투표에 참가할 때\n4. 승진시험ㆍ전직시험에 응시할 때\n5. 「산업안전보건법」 제129조부터 제131조까지의 규정에 따른 건강진단, 「국민건강보험법」 제52조에 따른 건강검진 또는 「결핵예방법」 제11조제1항에 따른 결핵검진등을 받을 때\n6. 「혈액관리법」에 따른 헌혈에 참가할 때\n7. 「지방공무원 교육훈련법 시행령」 제31조에 따른 외국어 능력시험에 응시할 때\n8. 천재지변, 교통차단 또는 그 밖의 사유로 출근이 불가능할 때\n9. 올림픽ㆍ전국체전 등 국가 또는 지방 단위의 주요 행사에 참가할 때\n10. 다음 각 목의 어느 하나에 해당할 때\n가. 「공무원의 노동조합 설립 및 운영 등에 관한 법률」 제9조에 따른 교섭위원으로 선임되어 단체교섭 및 단체협약의 체결에 참석할 때\n나. 「공무원의 노동조합 설립 및 운영 등에 관한 법률」 제17조 및 「노동조합 및 노동관계조정법」 제17조에 따른 대의원회(「공무원의 노동조합 설립 및 운영 등에 관한 법률」에 따라 설립된 공무원 노동조합의 대의원회를 말하며, 연 1회로 한정한다)에 참석할 때\n다. 「공무원의 노동조합 설립 및 운영 등에 관한 법률」 제17조 및 「노동조합 및 노동관계조정법」 제25조에 따라 회계감사원으로서 노동조합의 회계감사(연 2회로 한정한다)를 실시할 때\n11. 「검역법」 제5조제1항에 따른 검역관리지역 또는 중점검역관리지역으로 공무국외출장, 파견 또는 교육훈련을 가기 위해 같은 법에 따른 검역감염병의 예방접종을 할 때\n12. 원격지(遠隔地)로 전보 발령을 받고 부임할 때\n13. 「감염병의 예방 및 관리에 관한 법률」에 따른 제1급감염병에 대하여 같은 법 제24조 또는 제25조에 따라 필수예방접종 또는 임시예방접종을 받거나 같은 법 제42조제2항제3호에 따라 감염 여부 검사를 받을 때\n[전문개정 2010. 7. 15.][제7조의5에서 이동, 종전 제7조의6은 제7조의7로 이동 <2019. 4. 16.>]", "cited": []}]}, "관외 출장을 가면 여비는 하루에 얼마 받나요?": {"status": "answered", "engine": "recorded", "answer": "제공된 규정에서 찾지 못했습니다. 지방공무원 복무규정에는 출장 중 업무 수행과 결과 보고 의무만 있고 여비 금액은 정해져 있지 않습니다 [제4조의2]. 여비는 복무 담당 부서에 확인해 주세요.", "sources": [{"law": "지방공무원 복무규정", "meta": "대통령령 제36728호(2026. 9. 29. 공포), 2026. 10. 2. 시행 / 출처: 국가법령정보센터 https://www.law.go.kr/법령/지방공무원복무규정 (본문만, 부칙·별표 제외) / 원문에서 그림으로 된 표·계산식(제7조 제1항 연가일수 표, 제7조의2 제2항 계산식, 제7조의3 표)은 빠져 있다", "no": "제4조의2", "title": "출장공무원", "text": "제4조의2(출장공무원) ① 상사의 명에 따라 정규 근무지 외의 장소에서 공무를 수행하는 공무원(이하 “출장공무원”이라 한다)은 해당 공무 수행을 위해 전력을 다해야 하며, 사적인 일을 위하여 시간을 소비해서는 안 된다. <개정 2019. 12. 31.>\n② 출장공무원은 지정된 출장기간 내에 그 업무를 완수해야 하며, 출장기간을 변경할 사유가 발생하면 지체 없이 전화, 팩스 또는 그 밖의 방법으로 소속 기관의 장에게 보고하고 그 지시를 받아야 한다. 다만, 신속히 업무를 수행해야 하는 긴급한 사정이 있는 경우에는 사후에 보고할 수 있다. <개정 2019. 12. 31.>\n③ 출장공무원은 그 출장 용무를 마치고 사무실로 돌아왔을 때에는 지체 없이 지방자치단체의 장이나 지방의회의 의장에게 결과 보고서를 제출하여야 한다. 다만, 경미한 사항에 대한 결과 보고는 말로 할 수 있다. <개정 2021. 11. 30.>\n④ 지방자치단체의 장과 지방의회의 의장은 임신 중인 공무원과 태아의 건강을 보호하기 위하여 해당 공무원의 장거리 또는 장기간 출장을 제한할 수 있다. <개정 2021. 11. 30.>\n[본조신설 2017. 4. 25.]", "cited": []}]}, "민원인 응대하다 다쳤어요. 제 번호 010-2345-6789로 병가 절차 알려 주세요.": {"status": "blocked", "kinds": ["휴대전화번호"]}}};</script>
+<script>
+const ENGINE_TEXT = {
+  recorded: ["검수한 예시 응답", "질문이 이 PC 밖으로 나가지 않음"],
+  local: ["기관 내부 로컬 모델", "질문이 기관 밖으로 나가지 않음"],
+  claude: ["외부 API (Claude)", "질문과 근거 조문이 외부로 전송됨 · 보안성 검토 필요"],
+  static: ["검수한 예시 응답", "웹 시연판 · 예시 질문만 답함"],
+};
+const CITE = /\[([^\]]+)\]/g;
+const AMEND = /(<(?:개정|신설|삭제|전문개정)[^>]*>|\[(?:본조신설|전문개정|제\d+조[^\]]*이동|종전)[^\]]*\](?:\[[^\]]*\])*)/g;
+const IS_AMEND = new RegExp(`^${AMEND.source}$`);
+const $ = (id) => document.getElementById(id);
+const DATA = window.DEMO_DATA;
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  Object.entries(attrs).forEach(([k, v]) => (k === "class" ? (node.className = v) : node.setAttribute(k, v)));
+  children.flat().forEach((c) => node.append(c));
+  return node;
+}
+
+async function getStatus() {
+  if (DATA) return DATA.status;
+  return (await fetch("api/status")).json();
+}
+
+async function ask(question) {
+  if (DATA) return DATA.answers[question] || { status: "static_only" };
+  const res = await fetch("api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+  return res.json();
+}
+
+function showStatus(status) {
+  const [name, note] = ENGINE_TEXT[DATA ? "static" : status.engine];
+  $("engine").replaceChildren("답변 엔진: ", el("strong", {}, name), ` · ${note}`);
+  $("scope").textContent = `${status.law} (${status.meta.split(" / ")[0]}) 조문 ${status.articles}개 안에서만 답합니다.`;
+  $("preset-list").replaceChildren(...status.presets.map(presetItem));
+}
+
+function presetItem(question) {
+  const note = /\d{3}-\d{4}-\d{4}/.test(question) ? el("span", { class: "note" }, "(개인정보 차단 시연)") : "";
+  const button = el("button", { type: "button" }, question, note);
+  button.addEventListener("click", () => { $("question").value = question; submit(); });
+  return el("li", {}, button);
+}
+
+async function submit() {
+  const question = $("question").value.trim();
+  if (!question) return $("question").focus();
+  $("submit").disabled = true;
+  $("submit").textContent = "답변 만드는 중";
+  try {
+    render(question, await ask(question));
+  } catch (error) {
+    render(question, { status: "error", message: String(error) });
+  } finally {
+    $("submit").disabled = false;
+    $("submit").textContent = "질문하기";
+  }
+}
+
+function render(question, result) {
+  const box = $("answer");
+  box.hidden = false;
+  box.className = result.status === "blocked" ? "answer blocked" : "answer";
+  box.replaceChildren(...answerNodes(question, result));
+  renderSources(result);
+  if (box.getBoundingClientRect().top > innerHeight) box.scrollIntoView({ block: "start" });
+}
+
+function answerNodes(question, result) {
+  const asked = el("p", { class: "question" }, `질문: ${question}`);
+  if (result.status === "blocked") return blockedNodes(result.kinds);
+  if (result.status === "error") return [asked, el("p", { class: "body" }, `답변 엔진 오류: ${result.message}`)];
+  if (result.status === "static_only") return [asked, el("p", { class: "body" }, "웹 시연판은 예시 질문에만 답합니다. 기관에 설치한 판에서는 자유롭게 질문할 수 있습니다.")];
+  if (result.status === "sources_only") return [asked, el("p", { class: "body" }, sourcesOnlyText(result.sources.length))];
+  const label = el("p", { class: "label" }, `답변 엔진: ${ENGINE_TEXT[result.engine][0]}. 오른쪽 원문과 대조해 확인하세요.`);
+  return [asked, el("p", { class: "body" }, citedText(result.answer)), label];
+}
+
+function blockedNodes(kinds) {
+  return [
+    el("h2", {}, "질문을 보내지 않았습니다"),
+    el("p", { class: "body" }, `질문에 ${kinds.join(", ")}가 들어 있습니다. 개인정보를 지우고 다시 물어 주세요. 이 질문은 답변 엔진에 전달되지 않았고 어디에도 저장되지 않았습니다.`),
+  ];
+}
+
+function sourcesOnlyText(count) {
+  if (!count) return "이 질문과 관련된 조문을 찾지 못했습니다. 복무 담당 부서에 확인해 주세요.";
+  return "지금은 답변 엔진이 연결되지 않아 예시 질문에만 답합니다. 대신 질문과 관련 있어 보이는 조문을 오른쪽에 찾아 두었습니다.";
+}
+
+function citedText(answer) {
+  const parts = [];
+  let last = 0;
+  for (const match of answer.matchAll(CITE)) {
+    parts.push(answer.slice(last, match.index), citeButton(match[1]));
+    last = match.index + match[0].length;
+  }
+  return [...parts, answer.slice(last)];
+}
+
+function citeButton(label) {
+  const button = el("button", { type: "button", class: "cite", title: "근거 원문 보기" }, label);
+  const [no, para] = label.split(/[\s,]+/);
+  button.addEventListener("click", () => jumpTo(no, para));
+  return button;
+}
+
+function jumpTo(no, para) {
+  const article = document.querySelector(`article[data-no="${no}"]`);
+  const target = (para && article?.querySelector(`p[data-para="${para}"]`)) || article;
+  if (target) scrollPanelTo(target);
+}
+
+let panelTarget = null;  // 창 크기가 바뀌면 줄바꿈이 달라지므로 같은 항으로 다시 맞춘다
+addEventListener("resize", () => panelTarget && scrollPanelTo(panelTarget));
+
+function scrollPanelTo(node) {
+  panelTarget = node;
+  const list = $("source-list");
+  const inPanel = list.scrollHeight > list.clientHeight;
+  if (inPanel) list.scrollTop += node.getBoundingClientRect().top - list.getBoundingClientRect().top - 8;
+  else node.scrollIntoView({ block: "start" });
+}
+
+function renderSources(result) {
+  const sources = result.sources || [];
+  $("sources-title").textContent = ["answered", "blocked"].includes(result.status) ? "근거 조문" : "관련 조문 (검색 결과)";
+  if (!sources.length) {
+    const text = result.status === "blocked" ? "질문을 보내지 않아 조문을 찾지 않았습니다." : "표시할 조문이 없습니다.";
+    return $("source-list").replaceChildren(el("p", { class: "empty" }, text));
+  }
+  $("source-list").replaceChildren(...sources.map(articleNode));
+  $("source-list").scrollTop = 0;
+  panelTarget = null;
+  const firstHit = $("source-list").querySelector("p.hit");
+  if (firstHit && $("source-list").scrollHeight > $("source-list").clientHeight) scrollPanelTo(firstHit);
+}
+
+function articleNode(source) {
+  let para = "";
+  const body = source.text.replace(/^제\d+조(?:의\d+)?\([^)]*\)\s*/, "");  // 제목은 h3에 이미 있다
+  const lines = body.split("\n").map((line) => {
+    if (/^[①-⑳]/.test(line)) para = line[0];
+    const hit = source.cited.includes(para);
+    return el("p", { class: hit ? "hit" : "", "data-para": para }, ...amendSplit(line));
+  });
+  lines.find((p) => p.classList.contains("hit"))?.classList.add("hit-start");
+  const title = el("h3", {}, `${source.no} ${source.title}`);
+  return el("article", { "data-no": source.no }, title, el("p", { class: "meta" }, `${source.law} · ${source.meta.split(" / ")[0]}`), ...lines);
+}
+
+function amendSplit(line) {
+  return line.split(AMEND).filter(Boolean).map((part) => (IS_AMEND.test(part) ? el("span", { class: "amend" }, part) : part));
+}
+
+$("ask-form").addEventListener("submit", (event) => { event.preventDefault(); submit(); });
+$("question").addEventListener("keydown", (event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) submit(); });
+function runFromHash(status) {
+  const index = Number(location.hash.match(/^#q(\d)$/)?.[1]) - 1;  // #q1 ~ #q5: 예시 질문 바로 실행 (사이트 링크·캡처용)
+  if (status.presets[index]) { $("question").value = status.presets[index]; submit(); }
+}
+
+getStatus().then((status) => { showStatus(status); runFromHash(status); }).catch(() => ($("engine").textContent = "서버에 연결하지 못했습니다. python app.py로 실행하세요."));
+</script>
+</body>
+</html>
