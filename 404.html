@@ -7,7 +7,9 @@
 <title>올히 스튜디오 | 공공기관 생성형 AI 교육·업무도구 구축·홈페이지 유지관리</title>
 <meta name="description" content="공공기관 직원 생성형 AI 교육, 기관 PC에 설치하는 AI 업무도구 구축, 홈페이지 유지관리. 나라장터 입찰참가자격, 직접생산확인 3품목, 청년창업기업 1인 견적 수의계약.">
 <meta name="theme-color" content="#FCFCFA">
+<link rel="canonical" href="https://olhi.kr/">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://olhi.kr/">
 <meta property="og:title" content="올히 스튜디오: 공공기관 업무에 맞춘 생성형 AI">
 <meta property="og:description" content="직원 AI 교육부터 기관 PC에 설치하는 업무도구, 홈페이지 유지관리까지. 추정가격 5천만 원 이하 용역은 1인 견적 수의계약으로 진행할 수 있습니다.">
 <meta property="og:site_name" content="올히 스튜디오">
@@ -2150,17 +2152,17 @@ body{word-break:keep-all;overflow-wrap:break-word;font-size:16px;line-height:1.7
         <div class="form-h"><b id="startFormTitle">문의 양식</b><span class="label">모든 칸 필수, 맡기실 일은 선택</span></div>
         <div class="field" data-field="org">
           <label for="fOrg">기관·부서</label>
-          <input class="input" id="fOrg" name="org" type="text" maxlength="100" autocomplete="organization" placeholder="예: 시청 총무과" aria-describedby="fOrgErr">
+          <input class="input" id="fOrg" name="org" aria-required="true" type="text" maxlength="100" autocomplete="organization" placeholder="예: 시청 총무과" aria-describedby="fOrgErr">
           <span class="err" id="fOrgErr"><svg class="ic" aria-hidden="true"><use href="#i-circle-alert"/></svg><span>기관과 부서를 적어 주세요.</span></span>
         </div>
         <div class="field" data-field="name">
           <label for="fName">담당자 성함</label>
-          <input class="input" id="fName" name="name" type="text" maxlength="50" autocomplete="name" aria-describedby="fNameErr">
+          <input class="input" id="fName" name="name" aria-required="true" type="text" maxlength="50" autocomplete="name" aria-describedby="fNameErr">
           <span class="err" id="fNameErr"><svg class="ic" aria-hidden="true"><use href="#i-circle-alert"/></svg><span>성함을 적어 주세요.</span></span>
         </div>
         <div class="field" data-field="reply">
           <label for="fReply">회신 연락처</label>
-          <input class="input" id="fReply" name="reply" type="text" maxlength="100" autocomplete="email" placeholder="메일 주소 또는 전화번호" aria-describedby="fReplyErr">
+          <input class="input" id="fReply" name="reply" aria-required="true" type="text" maxlength="100" autocomplete="email" placeholder="메일 주소 또는 전화번호" aria-describedby="fReplyErr">
           <span class="err" id="fReplyErr"><svg class="ic" aria-hidden="true"><use href="#i-circle-alert"/></svg><span>회신받으실 메일이나 전화번호를 적어 주세요.</span></span>
         </div>
         <div class="field">
@@ -2174,12 +2176,12 @@ body{word-break:keep-all;overflow-wrap:break-word;font-size:16px;line-height:1.7
         </div>
         <div class="field" data-field="message">
           <label for="fMsg">문의 내용</label>
-          <textarea class="input textarea" id="fMsg" name="message" maxlength="3000" placeholder="대상 인원, 희망 시기, 지금 걸리는 업무를 적어 주세요." aria-describedby="fMsgErr"></textarea>
+          <textarea class="input textarea" id="fMsg" name="message" aria-required="true" maxlength="3000" placeholder="대상 인원, 희망 시기, 지금 걸리는 업무를 적어 주세요." aria-describedby="fMsgErr"></textarea>
           <span class="err" id="fMsgErr"><svg class="ic" aria-hidden="true"><use href="#i-circle-alert"/></svg><span>문의 내용을 적어 주세요.</span></span>
         </div>
         <div class="field" data-field="agree">
           <p class="consent">수집 항목: 기관·부서, 성함, 회신 연락처, 문의 내용. 목적: 문의 회신과 견적. 보유 기간: 문의 처리 후 1년(계약하면 계약 관련 법령이 정한 기간). 동의하지 않으시면 문의를 받을 수 없습니다. <a href="#/privacy">개인정보처리방침</a></p>
-          <label class="agree" for="fAgree"><input type="checkbox" id="fAgree" name="agree" aria-describedby="fAgreeErr">개인정보 수집·이용에 동의합니다</label>
+          <label class="agree" for="fAgree"><input type="checkbox" id="fAgree" name="agree" aria-required="true" aria-describedby="fAgreeErr">개인정보 수집·이용에 동의합니다</label>
           <span class="err" id="fAgreeErr"><svg class="ic" aria-hidden="true"><use href="#i-circle-alert"/></svg><span>동의해 주셔야 문의를 보낼 수 있습니다.</span></span>
         </div>
         <div class="ts" id="ts" data-sitekey="0x4AAAAAAGpa5KF7ZuOOgWci" aria-label="봇 확인"></div>
@@ -2479,7 +2481,7 @@ body{word-break:keep-all;overflow-wrap:break-word;font-size:16px;line-height:1.7
   /* ---------- contact: validation, Turnstile, inquiry Worker ---------- */
   var card = $('#startCard'), form = $('#startForm'), sendBtn = $('#startBtn'), statusEl = $('#formStatus');
   var api = card.getAttribute('data-api');
-  var tsBox = $('#ts'), tsWidget = null, tsToken = '', tsLoading = false, tsPending = null;
+  var tsBox = $('#ts'), tsWidget = null, tsToken = '', tsLoading = false, tsQueue = [];
   var TS_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=olhiTurnstileReady';
 
   function say(text, kind) { statusEl.textContent = text; statusEl.className = 'form-status' + (kind ? ' ' + kind : ''); }
@@ -2490,7 +2492,7 @@ body{word-break:keep-all;overflow-wrap:break-word;font-size:16px;line-height:1.7
     try {
       tsWidget = window.turnstile.render(tsBox, {
         sitekey: tsBox.getAttribute('data-sitekey'), language: 'ko',
-        callback: function (t) { tsToken = t; if (!statusEl.classList.contains('err')) say(''); if (tsPending) { var run = tsPending; tsPending = null; run(); } },
+        callback: function (t) { tsToken = t; if (!statusEl.classList.contains('err')) say(''); var next = tsQueue.shift(); if (next) next.run(); },
         'expired-callback': function () { tsToken = ''; },
         'error-callback': function () { tsToken = ''; say('봇 확인을 불러오지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.', 'err'); }
       });
@@ -2510,7 +2512,9 @@ body{word-break:keep-all;overflow-wrap:break-word;font-size:16px;line-height:1.7
 
   function resetToken() { tsToken = ''; if (window.turnstile && tsWidget !== null) { try { window.turnstile.reset(tsWidget); } catch (e) {} } }
   function post(path, body) {
-    return fetch(api + path, { method: 'POST', body: body }).then(function (res) {
+    return fetch(api + path, { method: 'POST', body: body }).catch(function () {
+      throw new Error('보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+    }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok) throw new Error(data.error || '보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
         return data;
@@ -2518,9 +2522,10 @@ body{word-break:keep-all;overflow-wrap:break-word;font-size:16px;line-height:1.7
     });
   }
   function withToken(btn, work) {
-    if (!tsToken) { tsPending = function () { withToken(btn, work); }; loadTurnstile(); say('봇 확인이 끝나면 바로 이어서 진행합니다.'); tsBox.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
+    if (!tsToken) { tsQueue = tsQueue.filter(function (q) { return q.btn !== btn; }); tsQueue.push({ btn: btn, run: function () { withToken(btn, work); } }); loadTurnstile(); say('봇 확인이 끝나면 바로 이어서 진행합니다.'); tsBox.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
     btn.disabled = true; btn.classList.add('is-loading');
-    work().catch(function (e) { say(e.message, 'err'); }).then(function () {
+    var job = work(); tsToken = ''; /* 토큰은 한 번만 쓸 수 있다. 그사이 누른 다른 동작은 새 토큰을 기다린다. */
+    job.catch(function (e) { say(e.message, 'err'); }).then(function () {
       btn.disabled = false; btn.classList.remove('is-loading'); resetToken();
     });
   }
